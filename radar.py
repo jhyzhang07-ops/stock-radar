@@ -20,7 +20,7 @@ from stockradar.core import Config, Item, Matcher, Store, load_env
 from stockradar.notify import push
 from stockradar.scorer import score
 
-ICON = {"SEC 8-K": "page_facing_up", "Price move": "chart_with_upwards_trend", "FDA": "pill",
+ICON = {"SEC 8-K": "page_facing_up", "Price move": "chart_with_upwards_trend", "FDA": "pill", "Biotech news": "pill",
         "Reddit buzz": "speech_balloon", "Hacker News": "computer"}
 
 

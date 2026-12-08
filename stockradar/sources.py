@@ -99,10 +99,35 @@ def press_releases(cfg: Config) -> list[Item]:
 
 # ── FDA press announcements ──────────────────────────────────────────────
 
-def fda(cfg: Config) -> list[Item]:
-    url = "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml"
-    return [Item(source="FDA", title=e.title, link=e.link, summary=_clean(e.get("summary", "")),
-                 published=e.get("published", ""), themes=["biotech"]) for e in _feed(url)]
+BIOTECH_FEEDS = {
+    "BioPharma Dive": "https://www.biopharmadive.com/feeds/news/",
+    "Endpoints": "https://endpts.com/feed/",
+    "STAT": "https://www.statnews.com/feed/",
+    "PR Newswire health": "https://www.prnewswire.com/rss/health-latest-news/health-latest-news-list.rss",
+}
+# Drug catalysts worth knowing about: FDA decisions, pivotal trial readouts, big pharma deals.
+DRUG = re.compile(r"\b(FDA|PDUFA|approv\w*|complete response|CRL|advisory committee|adcomm|"
+                  r"phase (2|3|II|III)|pivotal|topline|primary endpoint|trial (data|results)|"
+                  r"breakthrough therapy|label expansion|acquir\w*|buyout|licens\w*)\b", re.I)
+
+
+def biotech_news(cfg: Config) -> list[Item]:
+    """Drug-catalyst headlines from biotech news sites and company press releases.
+    (FDA's own feed blocks cloud servers, so this replaces it.)"""
+    out = []
+    for name, url in BIOTECH_FEEDS.items():
+        try:
+            entries = _feed(url, BROWSERISH)
+        except Exception as e:
+            print(f"  ! {name}: {type(e).__name__}: {e}")
+            continue
+        for e in entries:
+            title, summary = e.title, _clean(e.get("summary", ""))
+            if not DRUG.search(title):
+                continue
+            out.append(Item(source="Biotech news", title=title, link=e.link, summary=summary,
+                            published=e.get("published", ""), themes=["biotech"], hint=f"via {name}"))
+    return out
 
 
 # ── Hacker News front page (tech/AI buzz) ────────────────────────────────
@@ -217,7 +242,7 @@ ALL_SOURCES = {
     "SEC 8-K": edgar_8k,
     "Yahoo Finance": yahoo_news,
     "PR Newswire": press_releases,
-    "FDA": fda,
+    "Biotech news": biotech_news,
     "Hacker News": hacker_news,
     "Reddit buzz": reddit_buzz,
     "Price move": price_moves,

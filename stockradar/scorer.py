@@ -141,6 +141,12 @@ FLUFF = re.compile(r"\b(stocks? to (buy|watch)|should you|is it time|\d+ (reason
                    r"motley|millionaire|forever|retire)\b", re.I)
 
 
+# The drug news that actually moves biotech stocks; designations, conferences etc. stay in the brief.
+DRUG_BIG = re.compile(r"\b(FDA (approv\w*|reject\w*|clear\w*)|approves|approved|complete response|CRL|"
+                      r"advisory committee (votes?|backs|rejects)|phase (3|III)\b.*\b(data|results|topline|"
+                      r"endpoint|fail\w*|met|meets|miss\w*)|topline|primary endpoint)", re.I)
+
+
 def _score_rules(cfg: Config, it: Item) -> None:
     text = f"{it.title} {it.summary}"
     tier_a = any(cfg.tier(t) == "A" for t in it.tickers)
@@ -150,6 +156,11 @@ def _score_rules(cfg: Config, it: Item) -> None:
         it.importance = "low"
     elif it.source == "Price move":
         it.importance = "high" if tier_a else "medium"
+    elif it.source == "Biotech news":
+        if DRUG_BIG.search(it.title):
+            it.importance = "high" if tier_a else "medium"
+        else:
+            it.importance = "medium" if on_list else "low"
     elif it.source == "SEC 8-K":
         it.importance = "high" if tier_a and BIG.search(text) else "medium"
     elif tier_a and BIG.search(text):
@@ -167,13 +178,16 @@ def _score_rules(cfg: Config, it: Item) -> None:
 BULL = re.compile(r"\b(beats?|tops|topped|exceeds?|raise[sd]? ([\w-]+ ){0,3}(guidance|outlook|forecast)|record (revenue|sales|quarter)|"
                   r"upgrades?d?|FDA approv\w*|approval|wins?|awarded|contract|partnership|buybacks?|"
                   r"repurchase|surges?|soars?|jumps?|rall(y|ies)|spikes?|strong demand|price target raised|"
-                  r"raises? price target|breakthrough|record high|all-time high)\b", re.I)
+                  r"raises? price target|breakthrough|record high|all-time high|"
+                  r"(met|meets|achieved?) (the |its )?(\w+ )?(primary )?endpoint|positive (topline|data|results)|"
+                  r"approves|approved|clears)\b", re.I)
 BEAR = re.compile(r"\b(miss(es|ed)?|falls? short|below estimates|cuts? ([\w-]+ ){0,3}(guidance|outlook|forecast)|"
                   r"lower[sd]? ([\w-]+ ){0,3}(guidance|outlook|forecast)|downgrades?d?|FDA reject\w*|complete response letter|"
                   r"CRL|recalls?|lawsuit|sued|probe|investigation|subpoena|charges|resigns?|steps down|"
-                  r"layoffs?|plunges?|tumbles?|sinks?|slumps?|slides?|drops?|warns?|warning|delay(s|ed)?|"
+                  r"layoffs?|plunges?|tumbles?|sinks?|slumps?|slides?|drops?|warns?|warning|delay(s|ed|ing)?|"
                   r"halt(s|ed)?|public offering|convertible notes|dilution|bankruptcy|export (ban|curbs|"
-                  r"restrictions)|price target cut|cuts? price target)\b", re.I)
+                  r"restrictions)|price target cut|cuts? price target|"
+                  r"fail(s|ed)?|did not meet|missed (the |its )?(\w+ )?endpoint|discontinu\w*|clinical hold)\b", re.I)
 
 
 def _direction_rules(it: Item) -> None:
