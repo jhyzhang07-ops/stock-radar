@@ -1,0 +1,101 @@
+# ─────────────────────────────────────────────────────────────
+#  Stock Radar settings. Edit freely; changes apply on the next run.
+# ─────────────────────────────────────────────────────────────
+
+ntfy:
+  server: https://ntfy.sh
+  # The topic is secret, so it isn't stored here: set NTFY_TOPIC in .env (laptop) or as a
+  # GitHub Actions secret (cloud). Subscribe to that exact name in the ntfy app.
+  topic: ""
+
+timezone: America/Los_Angeles
+
+schedule:
+  check_every_minutes: 10           # how often to look for news while `loop` runs
+  brief_time: "06:00"               # morning brief (weekdays), local time
+  quiet_hours: ["21:00", "05:00"]   # only 🔴 alerts get through between these times
+  max_quiet_alerts_per_hour: 6      # cap on 🟡 alerts so you never get spammed
+
+models:
+  scorer: claude-haiku-5-5          # cheap model that rates each headline
+  brief: claude-sonnet-5-5          # writes the morning brief
+
+price_move_alert_pct: 4             # Tier A move vs. yesterday's close that triggers an alert
+
+# Tier A = instant alerts.  Tier B = morning brief only (🟡/🔴 only if huge).
+# Format:  TICKER: [names to look for in headlines]
+tier_a:
+  NVDA: [Nvidia]
+  MU:   [Micron]
+  AMD:  [Advanced Micro Devices]
+  AVGO: [Broadcom]
+  TSLA: [Tesla]
+  META: [Meta Platforms, Facebook]
+  MSFT: [Microsoft]
+  ORCL: [Oracle]
+  PLTR: [Palantir]
+  COIN: [Coinbase]
+  MSTR: [MicroStrategy, Strategy Inc]
+  QQQ:  [Nasdaq 100, Nasdaq-100]
+  SPY:  [S&P 500]
+  SMH:  [semiconductor ETF, chip stocks]
+  BTC:  [Bitcoin]
+
+tier_b:
+  AAPL: [Apple]
+  GOOGL: [Alphabet, Google]
+  AMZN: [Amazon]
+  NFLX: [Netflix]
+  TSM:  [TSMC, Taiwan Semiconductor]
+  ASML: [ASML]
+  ARM:  [Arm Holdings]
+  MRVL: [Marvell]
+  ANET: [Arista]
+  VRT:  [Vertiv]
+  CRWV: [CoreWeave]
+  CEG:  [Constellation Energy]
+  VST:  [Vistra]
+  WDC:  [Western Digital]
+  STX:  [Seagate]
+  SNDK: [SanDisk]
+  IBKR: [Interactive Brokers]
+  HOOD: [Robinhood]
+  CME:  [CME Group]
+  NDAQ: [Nasdaq Inc]
+  VIRT: [Virtu]
+  CRCL: [Circle Internet]
+  GLXY: [Galaxy Digital]
+  MARA: [MARA Holdings, Marathon Digital]
+  RIOT: [Riot Platforms]
+  CLSK: [CleanSpark]
+  IREN: [IREN Limited, Iris Energy]
+  LLY:  [Eli Lilly]
+  NVO:  [Novo Nordisk]
+  XBI:  [biotech ETF]
+  IWM:  [Russell 2000]
+  IBIT: [iShares Bitcoin]
+
+# Yahoo Finance uses different symbols for a few of these.
+yahoo_symbols:
+  BTC: BTC-USD
+
+# Market snapshot shown at the top of the morning brief.
+snapshot:
+  S&P 500: SPY
+  Nasdaq 100: QQQ
+  Chips: SMH
+  VIX: ^VIX
+  10Y yield: ^TNX
+  Bitcoin: BTC-USD
+
+# Theme keywords: news that matches these is kept even if no ticker is named.
+themes:
+  ai: [OpenAI, Anthropic, xAI, ChatGPT, Gemini, AI chip, AI chips, data center, data centers, GPU, GPUs, hyperscaler, AI capex, AI spending, Blackwell, Rubin]
+  memory: [DRAM, NAND, HBM, memory chip, memory chips, memory prices, SK Hynix, Samsung Electronics, TrendForce, storage prices]
+  biotech: [FDA approves, FDA approval, FDA rejects, PDUFA, Phase 3, complete response letter, GLP-1, breakthrough therapy]
+  crypto: [Ethereum, crypto ETF, stablecoin, spot bitcoin]
+  quant: [quant fund, high-frequency trading, market maker, Citadel, Jane Street, Two Sigma, Renaissance Technologies]
+  macro: [FOMC, Powell, rate cut, rate hike, CPI, inflation report, jobs report, nonfarm payrolls, tariff, tariffs]
+
+# SEC asks scripts to identify themselves. Generic is fine for personal use.
+sec_user_agent: "StockRadar/0.1 personal-research (contact: stockradar@example.com)"

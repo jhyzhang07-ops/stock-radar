@@ -1,0 +1,65 @@
+# Runs Stock Radar in the cloud so it works whether or not your laptop is on.
+# Times are UTC. GitHub may start scheduled runs a few minutes late when it's busy.
+name: radar
+
+on:
+  schedule:
+    - cron: "3-59/10 * * * 1-5"    # every 10 min, Mon–Fri (UTC)
+    - cron: "3-59/30 * * * 0,6"    # every 30 min on weekends
+  workflow_dispatch: {}            # "Run workflow" button for a manual run
+
+permissions:
+  contents: write                  # save the radar's memory to the "state" branch
+  actions: write                   # keep the schedule from being auto-disabled
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -q -r requirements.txt
+
+      - name: Load memory (seen headlines, alert history, earnings dates)
+        run: |
+          if git fetch -q --depth=1 origin state; then
+            git archive FETCH_HEAD | tar -x
+          else
+            echo "No saved state yet; this run will start fresh."
+          fi
+
+      - name: Check news
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python radar.py once
+
+      - name: Save memory
+        if: success() || failure()
+        run: |
+          [ -f data/radar.db ] || exit 0
+          dir=$(mktemp -d)
+          cp -r data "$dir"/
+          [ -d reports ] && cp -r reports "$dir"/
+          cd "$dir"
+          git init -q -b state
+          git add -A
+          git -c user.name=stock-radar -c user.email=actions@github.com commit -qm "state $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" state
+
+      - name: Keep the schedule enabled
+        # GitHub turns off schedules in repos with no activity for 60 days; this re-enables it.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/radar.yml/enable" || true

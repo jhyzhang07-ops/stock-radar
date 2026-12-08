@@ -1,0 +1,16 @@
+# Scheduled market events (times in Pacific Time). Shown in the morning brief.
+# Earnings dates are fetched automatically; this file is for macro events and holidays.
+# Add new ones as they're announced (federalreserve.gov, bls.gov/schedule).
+# Lines marked "verify" came from an older note and should be double-checked.
+
+- {date: 2026-12-09, time: "11:00", event: "FOMC rate decision + dot plot (Powell presser 11:30)", impact: high}
+- {date: 2026-12-10, time: "05:30", event: "November CPI", impact: high}
+- {date: 2026-12-16, time: "05:30", event: "November PPI", impact: medium}
+- {date: 2026-12-18, time: "all day", event: "Quarterly options expiration (quad witching)", impact: medium}
+- {date: 2026-12-24, time: "10:00", event: "Early close (Christmas Eve)", impact: low}
+- {date: 2026-12-25, time: "all day", event: "Market closed (Christmas)", impact: low}
+- {date: 2026-12-30, time: "11:00", event: "FOMC minutes", impact: medium}
+- {date: 2027-01-01, time: "all day", event: "Market closed (New Year's Day)", impact: low}
+- {date: 2027-01-13, time: "05:30", event: "December CPI + December jobs report (verify)", impact: high}
+- {date: 2027-01-18, time: "all day", event: "Market closed (MLK Day)", impact: low}
+- {date: 2027-02-15, time: "all day", event: "Market closed (Presidents Day)", impact: low}

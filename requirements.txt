@@ -1,0 +1,5 @@
+anthropic
+yfinance
+feedparser
+requests
+pyyaml
