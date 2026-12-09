@@ -12,9 +12,22 @@ It's an information tool only: it never trades and never says buy or sell.
   market snapshot, this week's events and earnings, overnight news, Reddit buzz.
 
 ## How it runs
-GitHub Actions runs it in the cloud every 10 minutes (30 on weekends), so it works whether or not
-your laptop is on. Its memory (headlines already seen, alert history) is saved on the `state`
-branch after each run. GitHub may start a run a few minutes late when it's busy.
+GitHub Actions runs it in the cloud, so it works whether or not your laptop is on. Its memory
+(headlines already seen, alert history) is saved on the `state` branch after each run.
+
+**What starts each run:** GitHub's own timer proved unreliable (it never started this repo's
+schedule), so an outside timer at cron-job.org asks GitHub to run the workflow every 10 minutes.
+The GitHub schedule stays in the workflow as a backup; overlapping runs simply queue.
+
+The timer job sends:
+- `POST https://api.github.com/repos/<owner>/stock-radar/actions/workflows/radar.yml/dispatches`
+- Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
+  `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
+- Body: `{"ref":"main"}` (GitHub answers `204` when it works)
+
+The token is a fine-grained GitHub token limited to this repo with **Actions: read and write**
+only. It expires; when it does, runs stop and cron-job.org emails you. Create a new one and paste
+it into the timer job.
 
 - **Run it now:** Actions tab → *radar* → *Run workflow*.
 - **Pause it:** Actions tab → *radar* → ⋯ → *Disable workflow*.
