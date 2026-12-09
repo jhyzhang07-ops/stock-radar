@@ -6,7 +6,13 @@ on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * 1-5"   # every 10 min, Mon–Fri (UTC)
     - cron: "3,33 * * * 0,6"                # every 30 min on weekends
-  workflow_dispatch: {}            # "Run workflow" button for a manual run
+  workflow_dispatch:               # the outside timer and the "Run workflow" button use this
+    inputs:
+      command:
+        description: "once = normal check, test = send a test notification"
+        default: once
+        type: choice
+        options: [once, test]
 
 permissions:
   contents: write                  # save the radar's memory to the "state" branch
@@ -42,7 +48,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python radar.py once
+        run: python radar.py ${{ inputs.command || 'once' }}
 
       - name: Save memory
         if: success() || failure()
